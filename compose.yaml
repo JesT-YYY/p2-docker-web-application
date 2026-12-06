@@ -39,7 +39,7 @@ services:
       interval: 5s
       timeout: 3s
       retries: 3
-    mem_limit: 8m
+    mem_limit: 128m
     logging: *logging
 
   redis:
