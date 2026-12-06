@@ -19,7 +19,7 @@ services:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1/nginx-health"]
-      interval: 10s
+      interval: 5s
       timeout: 3s
       retries: 3
     mem_limit: 64m
