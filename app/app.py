@@ -44,4 +44,4 @@ def handle_sigterm(signum, frame):
 
 if __name__ == "__main__":
     signal.signal(signal.SIGTERM, handle_sigterm)
-    app.run(host="0.0.0.0", port=5000)
+    app.run(served-by="0.0.0.0", port=5000)
