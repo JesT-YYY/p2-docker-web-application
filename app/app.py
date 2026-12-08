@@ -19,7 +19,7 @@ r = redis.Redis(
 @app.get("/")
 def index():
     count = r.incr("visits")
-    return f"visits={count} | {VERSION} | served-by={socket.gethostname()}\n"
+    return f"visits={count} | {VERSION} | from-jenkins | served-by={socket.gethostname()}\n"
 
 
 @app.get("/health")
