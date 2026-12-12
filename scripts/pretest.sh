@@ -47,6 +47,9 @@ else
   exit 1
 fi
 
+# 1.5) ใส่ข้อมูลตัวอย่างให้หน้าตาเหมือนของจริง (ของจริงมี visits เป็นตัวเลขอยู่แล้ว)
+dc exec -T redis redis-cli set visits 100 >/dev/null
+
 # 2) หน้าแรกตอบ 200 และเลขรุ่นตรงกับที่ build
 got=$(status /)
 if [ "$got" = 200 ]; then pass "หน้าแรก ($got)"; else bad "หน้าแรก (ได้ $got ต้องได้ 200)"; fi
