@@ -3,41 +3,43 @@ pipeline {
 
     options {
         disableConcurrentBuilds()
-    }
-
-    triggers {
-        pollSCM('H/2 * * * *')
+        timeout(time: 20, unit: 'MINUTES')
     }
 
     stages {
         stage('Version') {
             steps {
                 script {
-                    def sha = sh(script: 'git rev-parse --short=7 HEAD', returnStdout: true).trim()
-                    env.VERSION = "b${env.BUILD_NUMBER}-${sha}"
+                    env.VERSION = sh(script: './scripts/version.sh', returnStdout: true).trim()
                 }
+                sh 'rm -rf reports && mkdir reports'
                 sh 'sed -i "s/^APP_VERSION=.*/APP_VERSION=${VERSION}/" .env && cat .env'
             }
         }
-        stage('Build + check + scan + push') {
-            steps {
-                sh './scripts/build-push.sh'
-            }
+        stage('Build') {
+            steps { sh './scripts/build.sh' }
+        }
+        stage('Scan') {
+            steps { sh './scripts/scan.sh' }
+        }
+        stage('Pretest') {
+            steps { sh './scripts/pretest.sh' }
+        }
+        stage('Push') {
+            when { branch 'main' }
+            steps { sh './scripts/push.sh' }
         }
         stage('Deploy') {
-            steps {
-                sh 'docker compose up -d --wait --wait-timeout 60'
-            }
-        }
-        stage('Smoke test') {
-            steps {
-                sh './scripts/smoke-test.sh'
-            }
+            when { branch 'main' }
+            steps { sh './scripts/deploy.sh' }
         }
     }
 
     post {
-        success { echo "OK: deploy ${env.VERSION} แล้ว" }
-        failure { echo "FAIL: ${env.VERSION} ไม่ผ่าน ดูว่าพังที่ stage ไหน" }
+        always {
+            archiveArtifacts artifacts: 'reports/*', allowEmptyArchive: true
+        }
+        success { echo "OK: ${env.VERSION}" }
+        failure { echo "FAIL: ${env.VERSION} ดูว่าพังที่ stage ไหน" }
     }
 }
