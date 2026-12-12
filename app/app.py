@@ -18,7 +18,7 @@ r = redis.Redis(
 
 @app.get("/")
 def index():
-    count = r.hincrby("visits", "total", 1)
+    count = r.incr("visits")
     return f"visits={count} | {VERSION} | from-jenkins | served-by={socket.gethostname()}\n"
 
 
