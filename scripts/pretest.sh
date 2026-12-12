@@ -8,7 +8,7 @@ source .env
 
 ID=$(printf 'pt-%s' "${BUILD_TAG:-manual-$$}" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9_-' '-')
 dc() { docker compose -p "$ID" "$@"; }
-cleanup() { dc down -v --remove-orphans >/dev/null 2>&1; }
+cleanup() { dc unpause redis >/dev/null 2>&1; dc down -v --remove-orphans >/dev/null 2>&1; }
 trap cleanup EXIT
 trap 'exit 1' INT TERM
 
@@ -21,7 +21,7 @@ status() {
   dc exec -T counter python -c "
 import sys, urllib.request as u, urllib.error as e
 try:
-    print(u.urlopen('http://localhost:5000' + sys.argv[1], timeout=5).status)
+    print(u.urlopen('http://localhost:5000' + sys.argv[1], timeout=30).status)
 except e.HTTPError as x:
     print(x.code)
 except Exception:
@@ -60,14 +60,14 @@ a=$(body / | grep -o 'visits=[0-9]*' | cut -d= -f2)
 b=$(body / | grep -o 'visits=[0-9]*' | cut -d= -f2)
 if [ -n "$a" ] && [ "$b" = "$((a + 1))" ]; then pass "นับเพิ่ม ($a -> $b)"; else bad "นับเพิ่ม ($a -> $b)"; fi
 
-# 4) redis ล่ม: /health ต้องตอบ 503 และแอปต้องไม่ตาย
-dc stop redis >/dev/null 2>&1
+# 4) redis ค้าง: /health ต้องตอบ 503 และแอปต้องไม่ตาย
+dc pause redis >/dev/null 2>&1
 got=$(status /health)
-if [ "$got" = 503 ]; then pass "redis ล่ม /health ตอบ 503"; else bad "redis ล่ม /health ได้ $got ต้องได้ 503"; fi
+if [ "$got" = 503 ]; then pass "redis ค้าง /health ตอบ 503"; else bad "redis ค้าง /health ได้ $got ต้องได้ 503"; fi
 if [ "$(docker inspect -f '{{.State.Running}}' "$ID-counter-1" 2>/dev/null)" = true ]; then
-  pass "redis ล่มแล้วแอปยังไม่ตาย"
+  pass "redis ค้างแล้วแอปยังไม่ตาย"
 else
-  bad "redis ล่มแล้วแอปตาย"
+  bad "redis ค้างแล้วแอปตาย"
 fi
 
 if [ "$fail" = 0 ]; then
