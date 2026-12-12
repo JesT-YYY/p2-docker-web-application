@@ -21,7 +21,7 @@ status() {
   dc exec -T counter python -c "
 import sys, urllib.request as u, urllib.error as e
 try:
-    print(u.urlopen('http://localhost:5000' + sys.argv[1], timeout=30).status)
+    print(u.urlopen('http://localhost:5000' + sys.argv[1], timeout=60).status)
 except e.HTTPError as x:
     print(x.code)
 except Exception:
